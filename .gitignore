@@ -5,3 +5,4 @@ venv/
 .DS_Store
 scripts/test_cases.json
 data/features.csv
+.netlify
