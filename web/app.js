@@ -169,9 +169,9 @@
       return;
     }
     map = L.map("map", { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      maxZoom: 18, subdomains: "abcd",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     restPin = L.marker([0, 0], { draggable: true, icon: pinIcon("pin-rest", REST_PATH), title: "Restaurant", keyboard: true }).addTo(map);
     homePin = L.marker([0, 0], { draggable: true, icon: pinIcon("pin-home", HOME_PATH), title: "You", keyboard: true }).addTo(map);

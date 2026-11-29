@@ -137,6 +137,7 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.1); }
 .pin-rest { background: var(--accent); }
 .pin-home { background: var(--ink); }
 .leaflet-container { font-family: inherit; }
+.leaflet-tile-pane { filter: grayscale(1) sepia(0.12) contrast(0.92) brightness(1.04); }
 .route-meta { margin-top: 16px; }
 .route-meta > div { display: flex; justify-content: space-between; font-size: 14px; }
 .route-meta .k { color: var(--muted); font-weight: 500; }
