@@ -36,7 +36,7 @@
   <section class="wrap hero">
     <p class="eyebrow">Delivery time estimator</p>
     <h1>When will your food arrive?</h1>
-    <p class="lede">Set up an order and Pronto predicts the delivery time, usually to within about 3 minutes. The estimate updates as you change things.</p>
+    <p class="lede">Pick a restaurant and your address anywhere from Lekki to Wuse II, and Pronto predicts the delivery time, usually to within about 3 minutes. The estimate updates as you change things.</p>
   </section>
 
   <section class="wrap app">
@@ -48,6 +48,16 @@
         <div class="field">
           <label for="city">City</label>
           <select id="city" name="city"></select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="fromArea">Restaurant in</label>
+            <select id="fromArea"></select>
+          </div>
+          <div class="field">
+            <label for="toArea">Deliver to</label>
+            <select id="toArea"></select>
+          </div>
         </div>
         <div class="map-wrap">
           <div id="map" role="application" aria-label="Map. Drag the restaurant and home pins to change the route."></div>
@@ -185,7 +195,7 @@
       <div class="card tracker" id="tracker" data-state="loading">
         <div class="track-top">
           <span class="status-pill" id="statusPill"><i></i><span>Estimating</span></span>
-          <span class="track-sub" id="trackRestaurant">Bengaluru</span>
+          <span class="track-sub" id="trackRestaurant">Lagos</span>
         </div>
 
         <div class="eta">
@@ -267,7 +277,7 @@
 
       <div class="card limits">
         <h3>Know the limits</h3>
-        <p>The data comes from Indian cities over about 8 weeks in 2022, so the model would need local data to be accurate in Lagos or anywhere else. Distance is measured in a straight line, not by road. Use it as a class project demo, not a promise.</p>
+        <p>The model learned from 41,872 deliveries in Indian cities over about 8 weeks in 2022, because no public Nigerian dataset of this size exists. On this site, each Nigerian city borrows the setting of a similar-sized city from the training data. The city setting accounts for less than 1% of the model's decisions; traffic, weather, distance and the rider matter far more. Distance is a straight line, not the road route, so a trip across the Third Mainland Bridge will feel longer than the map suggests. Retraining on real Lagos orders would be the next step. Use it as a class project demo, not a promise.</p>
       </div>
     </div>
   </section>

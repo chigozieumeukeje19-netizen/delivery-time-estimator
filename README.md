@@ -3,7 +3,7 @@
 Predicts how many minutes a food delivery will take, using machine learning
 trained on the Kaggle Food Delivery Dataset (41,872 cleaned orders).
 
-**Live site:** https://eta.pylosystem.com
+**Live site:** https://eta.pylosystem.com (Nigerian cities: Lagos, Abuja, Port Harcourt, Ibadan, Enugu, Kano)
 
 The website (`web/`) runs the trained LightGBM model directly in the browser: the trees are
 exported to JSON by `scripts/export_model.py` and evaluated by `web/model/predict.js`, which
