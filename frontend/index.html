@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery Time Estimator</title>
+<style>
+  :root { --blue:#2f6fde; --ink:#14181f; --muted:#667085; --line:#e4e7ec; --bg:#f6f7f9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:960px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 28px; }
+  .grid { display:grid; grid-template-columns:1.4fr 1fr; gap:20px; }
+  @media (max-width:760px){ .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 10px; }
+  h2:first-child { margin-top:0; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:12px; }
+  input, select { width:100%; margin-top:5px; padding:9px 10px; font-size:15px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  input:focus, select:focus { outline:2px solid var(--blue); border-color:transparent; }
+  .btns { display:flex; gap:10px; margin-top:8px; }
+  button { flex:1; padding:12px; font-size:15px; font-weight:600; border-radius:10px; border:0; cursor:pointer; }
+  .primary { background:var(--blue); color:#fff; }
+  .ghost { background:#eef2fb; color:var(--blue); }
+  .result { position:sticky; top:20px; text-align:center; align-self:start; }
+  .big { font-size:64px; font-weight:700; line-height:1; margin:18px 0 4px; }
+  .unit { color:var(--muted); }
+  .range { margin-top:18px; padding:12px; background:var(--bg); border-radius:10px; font-size:15px; }
+  .meta { color:var(--muted); font-size:13px; margin-top:14px; }
+  .err { color:#b42318; font-size:14px; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Delivery Time Estimator</h1>
+  <p class="sub">Enter an order and the model predicts how many minutes it will take to arrive.</p>
+
+  <div class="grid">
+    <form class="card" id="form">
+      <h2>Locations</h2>
+      <div class="row">
+        <label>Restaurant latitude<input name="restaurant_lat" type="number" step="any" required></label>
+        <label>Restaurant longitude<input name="restaurant_lon" type="number" step="any" required></label>
+      </div>
+      <div class="row">
+        <label>Customer latitude<input name="delivery_lat" type="number" step="any" required></label>
+        <label>Customer longitude<input name="delivery_lon" type="number" step="any" required></label>
+      </div>
+
+      <h2>Order</h2>
+      <div class="row">
+        <label>Hour ordered (0 to 23)<input name="order_hour" type="number" min="0" max="23" required></label>
+        <label>Day
+          <select name="weekday">
+            <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+            <option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option>
+          </select></label>
+      </div>
+      <div class="row">
+        <label>Order type<select name="order_type"></select></label>
+        <label>Other deliveries on same trip<input name="multiple_deliveries" type="number" min="0" max="3" required></label>
+      </div>
+
+      <h2>Conditions</h2>
+      <div class="row">
+        <label>Weather<select name="weather"></select></label>
+        <label>Traffic<select name="traffic"></select></label>
+      </div>
+      <div class="row">
+        <label>Area<select name="city_type"></select></label>
+        <label>Festival day<select name="festival"></select></label>
+      </div>
+
+      <h2>Rider</h2>
+      <div class="row">
+        <label>Age<input name="rider_age" type="number" min="18" max="70" required></label>
+        <label>Rating (1 to 5)<input name="rider_rating" type="number" step="0.1" min="1" max="5" required></label>
+      </div>
+      <div class="row">
+        <label>Vehicle<select name="vehicle"></select></label>
+        <label>Vehicle condition (0 to 3)<input name="vehicle_condition" type="number" min="0" max="3" required></label>
+      </div>
+
+      <div class="btns">
+        <button type="button" class="ghost" id="sample">Load sample order</button>
+        <button type="submit" class="primary">Estimate</button>
+      </div>
+      <div class="err" id="err"></div>
+    </form>
+
+    <div class="card result">
+      <h2>Estimated delivery time</h2>
+      <div class="big" id="mins">--</div>
+      <div class="unit">minutes</div>
+      <div class="range" id="range">Fill in the order and press Estimate</div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = location.protocol.startsWith("http") ? "" : "http://127.0.0.1:8000";
+const form = document.getElementById("form");
+const labels = { Metropolitian:"Metropolitan", electric_scooter:"Electric scooter",
+                 motorcycle:"Motorcycle", scooter:"Scooter", bicycle:"Bicycle" };
+
+const SAMPLE = { restaurant_lat:12.914264, restaurant_lon:77.6784, delivery_lat:12.984264, delivery_lon:77.7484,
+  order_hour:19, weekday:4, order_type:"Meal", multiple_deliveries:1, weather:"Stormy", traffic:"Jam",
+  city_type:"Metropolitian", festival:"No", rider_age:29, rider_rating:4.6, vehicle:"motorcycle", vehicle_condition:1 };
+
+async function loadOptions() {
+  const opts = await fetch(API + "/options").then(r => r.json());
+  for (const [field, values] of Object.entries(opts)) {
+    const sel = form.elements[field];
+    if (!sel || sel.tagName !== "SELECT") continue;
+    sel.innerHTML = values.map(v => `<option value="${v}">${labels[v] || v}</option>`).join("");
+  }
+  fill(SAMPLE);
+}
+
+function fill(o) { for (const [k, v] of Object.entries(o)) if (form.elements[k]) form.elements[k].value = v; }
+
+document.getElementById("sample").onclick = () => fill(SAMPLE);
+
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  document.getElementById("err").textContent = "";
+  const body = {};
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    body[el.name] = el.type === "number" || el.name === "weekday" ? Number(el.value) : el.value;
+  }
+  try {
+    const res = await fetch(API + "/predict", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail?.[0]?.msg || "Check the inputs");
+    document.getElementById("mins").textContent = data.estimated_minutes;
+    document.getElementById("range").textContent = `Most likely between ${data.range_minutes[0]} and ${data.range_minutes[1]} minutes`;
+    document.getElementById("meta").textContent = `Distance: ${data.distance_km} km`;
+  } catch (err) {
+    document.getElementById("err").textContent = "Could not get an estimate: " + err.message;
+  }
+};
+
+loadOptions().catch(() => {
+  document.getElementById("err").textContent = "Backend not running. Start it with: uvicorn api.main:app --reload";
+});
+</script>
+</body>
+</html>
